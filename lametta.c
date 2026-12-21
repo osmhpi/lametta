@@ -104,7 +104,7 @@ set_prio (int num)
 
   int i;
   for (i = 0; i < 100; ++i)
-    if (thread_args[i] && i % 7 == num)
+    if (threads[i] && i % 7 == num)
       {
         int res = setpriority(PRIO_PROCESS, thread_ids[i], prio_state[num] ? 1 : 20);
         if (res)
@@ -117,7 +117,7 @@ clear_prio (void)
 {
   int i;
   for (i = 0; i < 100; ++i)
-    if (thread_args[i])
+    if (threads[i])
       {
         int res = setpriority(PRIO_PROCESS, thread_ids[i], 20);
         if (res)
@@ -147,11 +147,11 @@ thread_func (void *arg)
 static void
 add_thread(void)
 {
-  if ((!lights) || (nthreads >= 99))
+  if ((!lights) || (nthreads >= 100))
     return;
 
   int pos;
-  while(thread_args[pos = rand() % 100]);
+  while(threads[pos = rand() % 100]);
 
   thread_args[pos] = pos;
   int res = pthread_create(threads + pos, NULL, &thread_func, thread_args + pos);
@@ -186,7 +186,7 @@ draw_tree(void)
       move(y++, x--);
       for (j = 0; j <= 2*i; ++j, ++k)
         {
-          if (thread_args[k])
+          if (threads[k])
             {
               attron(A_BOLD);
               coladdstr(tlights[k] ? k % 7 : 7, "o");
